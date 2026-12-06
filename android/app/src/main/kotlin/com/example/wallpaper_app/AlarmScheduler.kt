@@ -99,7 +99,7 @@ internal object AlarmScheduler {
             context,
             REQUEST_CODE,
             rotationIntent(context),
-            PendingIntent.FLAG_NO_CREATE,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
         )
 
     private fun rotationIntent(context: Context): Intent =
