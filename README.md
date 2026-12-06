@@ -1,2 +1,117 @@
-# android-wallpaper-switcher
-A simple Android app that switches the device wallpaper using a set of images
+# Midnight Wallpaper
+
+A small Flutter app that changes the Android home screen wallpaper once a day,
+at 00:00 device time, cycling through the images bundled in
+`assets/wallpapers/`.
+
+## What's in the box
+
+```
+lib/
+  main.dart                     app entry + dark Material 3 theme
+  src/
+    wallpaper_catalog.dart      reads assets/wallpapers/ from the asset manifest
+    wallpaper_platform.dart     MethodChannel wrapper over the native layer
+    wallpaper_controller.dart   app state (active image, schedule, permission)
+    home_page.dart              preview, rotation switch, image grid
+    formatting.dart             date / countdown helpers
+  android/app/src/main/kotlin/com/example/wallpaper_app/
+    MainActivity.kt             FlutterActivity + MethodChannel handlers
+    WallpaperState.kt           SharedPreferences-backed state
+    WallpaperApplier.kt         WallpaperManager.setStream from a bundled asset
+    Rotation.kt                 "apply index" / "advance to next"
+    AlarmScheduler.kt           arms the next midnight alarm
+    MidnightReceiver.kt         runs at 00:00: swaps the image, re-arms
+    BootReceiver.kt             re-arms after reboot / update / clock change
+    WallpaperBridge.kt          pushes state changes to a running Flutter UI
+assets/wallpapers/              the image folder (6 generated placeholders)
+tool/generate_wallpapers.py     regenerates the placeholder images
+test/widget_test.dart           unit + widget tests
+```
+
+## Adding or changing wallpapers
+
+Drop `.jpg`, `.jpeg`, `.png` or `.webp` files into `assets/wallpapers/` and
+rebuild. Nothing else to edit: the folder is read at runtime from the asset
+manifest, and the resulting ordered list is handed to the native scheduler, so
+the app and the midnight job always agree on the order (alphabetical, which is
+why the samples are prefixed `01-`, `02-`, ...).
+
+Tap any thumbnail to apply it immediately; otherwise the sequence simply
+advances one image per night and wraps around at the end.
+
+Wide (e.g. 1080x2340) images look best — Android crops to fit the screen.
+
+## How the midnight change works
+
+- The switch in the UI stores `rotationEnabled` and arms a single
+  `AlarmManager.setExactAndAllowWhileIdle` alarm for the next local midnight.
+- `MidnightReceiver` applies the next image with `WallpaperManager`, then arms
+  the following midnight, so exactly one alarm is ever pending.
+- `BootReceiver` re-arms after a reboot, app update, time change or timezone
+  change (alarms do not survive those).
+- The native side owns the state because the alarm can fire when the Flutter
+  engine is not running. The UI reads it back through the channel and receives
+  `onWallpaperChanged` events while it is in the foreground.
+
+### Permissions
+
+| Permission               | Why                                  |
+| ------------------------ | ------------------------------------ |
+| `SET_WALLPAPER`          | normal permission, no runtime prompt |
+| `RECEIVE_BOOT_COMPLETED` | re-arm the alarm after a reboot      |
+| `SCHEDULE_EXACT_ALARM`   | exact 00:00 change on Android 12+    |
+
+On Android 12+ exact alarms need a one-time user grant ("Alarms &
+reminders"). The app shows a banner with an **Allow** button until it is
+granted. Without it, the code falls back to `setAndAllowWhileIdle`, which
+Android may run up to an hour late. Some OEM battery managers also delay
+background alarms; the app does not request an exemption from battery
+optimisation.
+
+## Development
+
+```bash
+flutter pub get
+flutter analyze        # currently: no issues
+flutter test           # 5 tests
+flutter run            # needs a connected Android device/emulator
+flutter build apk --debug
+```
+
+Regenerate the placeholder artwork:
+
+```bash
+python3 tool/generate_wallpapers.py
+```
+
+### Toolchain on this machine
+
+Installed for this workspace (not part of the repo):
+
+| Tool                                          | Location                                                 |
+| --------------------------------------------- | -------------------------------------------------------- |
+| Flutter 3.50.2 (stable) + Dart 3.14.2         | `flutter` (snap), SDK in `~/snap/flutter/common/flutter` |
+| JDK 17 (Temurin, arm64)                       | `~/dev-tools/jdk-17.0.21.1+2`                            |
+| Android SDK (platform 36, build-tools 36.0.0) | `~/Android/Sdk`                                          |
+
+`JAVA_HOME`, `ANDROID_HOME` and `PATH` are appended to `~/.bashrc`, so new
+terminals pick them up automatically.
+
+### Known limitation of this VM
+
+This machine is **arm64**, and Google's `aapt2` (invoked by the Android Gradle
+Plugin to compile resources) only ships as an x86-64 binary. On this box
+`flutter build apk` therefore stops at `:app:processDebugResources` with
+`AAPT2 ... Daemon startup failed`. This is a host-tool limitation, not an app
+problem:
+
+- `flutter analyze` — clean
+- `flutter test` — 5/5 pass
+- Kotlin sources compiled directly with `kotlinc` against `android.jar` +
+  `flutter_embedding_debug.jar` — no errors
+- `./gradlew :app:processDebugMainManifest` — manifest merges correctly
+  (permissions, both receivers, label)
+
+Build the APK on an x86-64 Linux machine, macOS or Windows, or on an Android
+CI runner.
