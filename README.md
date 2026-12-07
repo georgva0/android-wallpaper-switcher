@@ -1,7 +1,7 @@
 # Midnight Wallpaper
 
-A small Flutter app that changes the Android home screen wallpaper once a day,
-at 00:00 device time, cycling through the images bundled in
+A small Flutter app that changes the Android home and lock screen wallpaper
+once a day, at 00:00 device time, cycling through the images bundled in
 `assets/wallpapers/`.
 
 ## What's in the box
@@ -46,8 +46,10 @@ Wide (e.g. 1080x2340) images look best — Android crops to fit the screen.
 
 - The switch in the UI stores `rotationEnabled` and arms a single
   `AlarmManager.setExactAndAllowWhileIdle` alarm for the next local midnight.
-- `MidnightReceiver` applies the next image with `WallpaperManager`, then arms
-  the following midnight, so exactly one alarm is ever pending.
+- `MidnightReceiver` applies the next image with `WallpaperManager` to both the
+  home and the lock screen (`FLAG_SYSTEM or FLAG_LOCK`), then arms the following
+  midnight, so exactly one alarm is ever pending. If a device rejects the lock
+  screen flag, it retries with the home screen only.
 - `BootReceiver` re-arms after a reboot, app update, time change or timezone
   change (alarms do not survive those).
 - The native side owns the state because the alarm can fire when the Flutter

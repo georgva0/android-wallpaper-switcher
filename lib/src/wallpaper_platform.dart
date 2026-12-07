@@ -43,7 +43,8 @@ class RotationSnapshot {
     );
   }
 
-  /// Index into the wallpaper list that is currently on the home screen.
+  /// Index into the wallpaper list that is currently on the home and lock
+  /// screens.
   final int activeIndex;
   final bool rotationEnabled;
   final int wallpaperCount;

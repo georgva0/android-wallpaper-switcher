@@ -37,8 +37,8 @@ class HomePage extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                     child: Text(
-                      'Your home screen picks a new image from the folder '
-                      'below every night at 00:00 device time.',
+                      'Your home and lock screens pick a new image from the '
+                      'folder below every night at 00:00 device time.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                         height: 1.4,
