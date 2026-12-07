@@ -61,6 +61,19 @@ class MainActivity : FlutterActivity() {
                         result.success(state.snapshot())
                     }
 
+                    "setLockScreen" -> {
+                        val enabled = call.argument<Boolean>("enabled") ?: true
+                        val state = WallpaperState(this)
+                        state.lockScreenEnabled = enabled
+                        // Re-apply the active image so the choice takes effect
+                        // immediately instead of at the next midnight.
+                        if (state.activeIndex in state.paths.indices) {
+                            Rotation.applyIndex(this, state.activeIndex)
+                            WallpaperBridge.emit(this)
+                        }
+                        result.success(state.snapshot())
+                    }
+
                     "openExactAlarmSettings" -> result.success(openExactAlarmSettings())
 
                     else -> result.notImplemented()

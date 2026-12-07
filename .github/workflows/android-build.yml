@@ -16,9 +16,9 @@ permissions:
   contents: read
 
 env:
-  JAVA_VERSION: '17'
+  JAVA_VERSION: "17"
   # Pinned so a new Flutter stable cannot break the build unnoticed.
-  FLUTTER_VERSION: '3.50.2'
+  FLUTTER_VERSION: "3.50.2"
 
 jobs:
   build:
@@ -81,4 +81,3 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
-

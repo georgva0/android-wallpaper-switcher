@@ -39,6 +39,11 @@ internal class WallpaperState(context: Context) {
         get() = prefs.getLong(KEY_NEXT_CHANGE, 0L)
         set(value) = prefs.edit().putLong(KEY_NEXT_CHANGE, value).apply()
 
+    /** Whether the same image should also cover the lock screen. */
+    var lockScreenEnabled: Boolean
+        get() = prefs.getBoolean(KEY_LOCK_SCREEN, true)
+        set(value) = prefs.edit().putBoolean(KEY_LOCK_SCREEN, value).apply()
+
     /** Keeps [activeIndex] inside the current list of images. */
     fun clampIndex() {
         if (activeIndex !in paths.indices) {
@@ -49,6 +54,7 @@ internal class WallpaperState(context: Context) {
     fun snapshot(): Map<String, Any> = mapOf(
         "activeIndex" to activeIndex,
         "rotationEnabled" to rotationEnabled,
+        "lockScreenEnabled" to lockScreenEnabled,
         "nextChangeAtMillis" to nextChangeAtMillis,
         "lastChangeAtMillis" to lastChangeAtMillis,
         "exactAlarmsAllowed" to AlarmScheduler.canScheduleExactAlarms(appContext),
@@ -60,6 +66,7 @@ internal class WallpaperState(context: Context) {
         const val KEY_PATHS = "paths"
         const val KEY_INDEX = "active_index"
         const val KEY_ENABLED = "rotation_enabled"
+        const val KEY_LOCK_SCREEN = "lock_screen_enabled"
         const val KEY_LAST_CHANGE = "last_change_at"
         const val KEY_NEXT_CHANGE = "next_change_at"
     }

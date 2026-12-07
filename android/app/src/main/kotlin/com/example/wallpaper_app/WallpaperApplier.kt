@@ -17,26 +17,47 @@ internal object WallpaperApplier {
     private const val TAG = "WallpaperApplier"
     private const val FLUTTER_ASSET_PREFIX = "flutter_assets/"
 
-    /** Apply the same image to both the home and the lock screen. */
-    private const val TARGET_FLAGS =
+    /** The home screen on its own. */
+    private const val HOME_FLAGS = WallpaperManager.FLAG_SYSTEM
+
+    /** Home and lock screen, both showing the same image. */
+    private const val HOME_AND_LOCK_FLAGS =
         WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
 
-    fun apply(context: Context, assetPath: String): Boolean {
+    /**
+     * @param includeLockScreen when false only the home screen is changed and
+     *   an existing lock screen wallpaper is left untouched.
+     */
+    fun apply(
+        context: Context,
+        assetPath: String,
+        includeLockScreen: Boolean = true,
+    ): Boolean {
         val key = assetKey(assetPath)
+        if (!includeLockScreen) {
+            return tryApply(context, key, HOME_FLAGS, assetPath)
+        }
         return try {
-            setFromAsset(context, key, TARGET_FLAGS)
+            setFromAsset(context, key, HOME_AND_LOCK_FLAGS)
             true
         } catch (t: Throwable) {
             // A few OEM builds reject FLAG_LOCK; the home screen still matters.
             Log.w(TAG, "Both-screens apply failed for $assetPath, retrying home only", t)
-            try {
-                setFromAsset(context, key, WallpaperManager.FLAG_SYSTEM)
-                true
-            } catch (fallback: Throwable) {
-                Log.e(TAG, "Unable to apply $assetPath as the wallpaper", fallback)
-                false
-            }
+            tryApply(context, key, HOME_FLAGS, assetPath)
         }
+    }
+
+    private fun tryApply(
+        context: Context,
+        key: String,
+        flags: Int,
+        assetPath: String,
+    ): Boolean = try {
+        setFromAsset(context, key, flags)
+        true
+    } catch (t: Throwable) {
+        Log.e(TAG, "Unable to apply $assetPath as the wallpaper", t)
+        false
     }
 
     private fun setFromAsset(context: Context, key: String, flags: Int) {

@@ -11,7 +11,7 @@ internal object Rotation {
         if (index !in paths.indices) {
             return false
         }
-        if (!WallpaperApplier.apply(context, paths[index])) {
+        if (!WallpaperApplier.apply(context, paths[index], state.lockScreenEnabled)) {
             return false
         }
         state.activeIndex = index

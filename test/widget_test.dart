@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wallpaper_app/main.dart';
 import 'package:wallpaper_app/src/formatting.dart';
 import 'package:wallpaper_app/src/wallpaper_catalog.dart';
+import 'package:wallpaper_app/src/wallpaper_platform.dart';
 
 void main() {
   group('formatting', () {
@@ -34,6 +35,25 @@ void main() {
     });
   });
 
+  group('RotationSnapshot', () {
+    test('defaults to covering the lock screen', () {
+      expect(RotationSnapshot.fromMap(const {}).lockScreenEnabled, isTrue);
+    });
+
+    test('reads the lock screen preference from the native snapshot', () {
+      final snapshot = RotationSnapshot.fromMap(const {
+        'activeIndex': 2,
+        'rotationEnabled': true,
+        'lockScreenEnabled': false,
+        'wallpaperCount': 6,
+      });
+      expect(snapshot.lockScreenEnabled, isFalse);
+      expect(snapshot.activeIndex, 2);
+      expect(snapshot.rotationEnabled, isTrue);
+      expect(snapshot.wallpaperCount, 6);
+    });
+  });
+
   testWidgets('home screen renders the bundled wallpaper folder', (
     WidgetTester tester,
   ) async {
@@ -54,6 +74,10 @@ void main() {
     expect(find.text('Wallpaper folder'), findsOneWidget);
     // 6 sample images ship in assets/wallpapers/.
     expect(find.text('6 images'), findsOneWidget);
+    // The home/lock screen choice is offered to the user.
+    expect(find.text('Where to apply'), findsOneWidget);
+    expect(find.text('Home only'), findsOneWidget);
+    expect(find.text('Home + Lock'), findsOneWidget);
     // Native scheduling is unavailable in the test host.
     expect(find.text('Preview mode'), findsOneWidget);
   });

@@ -14,6 +14,7 @@ class RotationSnapshot {
     required this.rotationEnabled,
     required this.wallpaperCount,
     required this.exactAlarmsAllowed,
+    this.lockScreenEnabled = true,
     this.nextChangeAt,
     this.lastChangeAt,
   });
@@ -23,6 +24,7 @@ class RotationSnapshot {
       rotationEnabled = false,
       wallpaperCount = 0,
       exactAlarmsAllowed = false,
+      lockScreenEnabled = true,
       nextChangeAt = null,
       lastChangeAt = null;
 
@@ -38,6 +40,7 @@ class RotationSnapshot {
       rotationEnabled: map['rotationEnabled'] == true,
       wallpaperCount: readInt('wallpaperCount'),
       exactAlarmsAllowed: map['exactAlarmsAllowed'] == true,
+      lockScreenEnabled: map['lockScreenEnabled'] != false,
       nextChangeAt: readTime('nextChangeAtMillis'),
       lastChangeAt: readTime('lastChangeAtMillis'),
     );
@@ -52,6 +55,10 @@ class RotationSnapshot {
   /// False on Android 12+ until the user grants the "alarms & reminders"
   /// permission, which is what makes the change happen exactly at 00:00.
   final bool exactAlarmsAllowed;
+
+  /// Whether the wallpaper is applied to the lock screen as well as the home
+  /// screen.
+  final bool lockScreenEnabled;
 
   final DateTime? nextChangeAt;
   final DateTime? lastChangeAt;
@@ -137,6 +144,13 @@ class WallpaperPlatform {
   Future<RotationSnapshot?> setRotation({required bool enabled}) async {
     _installHandler();
     return _invoke('setRotation', {'enabled': enabled});
+  }
+
+  /// Chooses whether the lock screen follows the home screen. The native side
+  /// re-applies the current image so the change is visible immediately.
+  Future<RotationSnapshot?> setLockScreen({required bool enabled}) async {
+    _installHandler();
+    return _invoke('setLockScreen', {'enabled': enabled});
   }
 
   Future<bool> openExactAlarmSettings() async {

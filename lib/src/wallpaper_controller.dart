@@ -30,6 +30,7 @@ class WallpaperController extends ChangeNotifier with WidgetsBindingObserver {
 
   bool get rotationEnabled => _snapshot.rotationEnabled;
   bool get exactAlarmsAllowed => _snapshot.exactAlarmsAllowed;
+  bool get lockScreenEnabled => _snapshot.lockScreenEnabled;
   DateTime? get nextChangeAt => _snapshot.nextChangeAt;
   DateTime? get lastChangeAt => _snapshot.lastChangeAt;
   String? get statusMessage => _statusMessage;
@@ -111,6 +112,22 @@ class WallpaperController extends ChangeNotifier with WidgetsBindingObserver {
     _statusMessage = enabled
         ? 'Daily rotation is on. Next change at 00:00.'
         : 'Daily rotation is off.';
+    notifyListeners();
+  }
+
+  /// Switches between "home screen only" and "home and lock screen".
+  Future<void> setLockScreen(bool enabled) async {
+    final snapshot = await _platform.setLockScreen(enabled: enabled);
+    if (snapshot == null) {
+      _statusMessage = 'Wallpaper changes need the Android build.';
+      notifyListeners();
+      return;
+    }
+    _nativeAvailable = _platform.isReachable;
+    _snapshot = snapshot;
+    _statusMessage = enabled
+        ? 'Wallpapers now cover the home and lock screens.'
+        : 'Wallpapers now cover the home screen only.';
     notifyListeners();
   }
 

@@ -83,6 +83,12 @@ class HomePage extends StatelessWidget {
                       child: _RotationCard(controller: controller),
                     ),
                   ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                      child: _TargetCard(controller: controller),
+                    ),
+                  ),
                   if (controller.statusMessage != null)
                     SliverToBoxAdapter(
                       child: Padding(
@@ -283,6 +289,89 @@ class _RotationCard extends StatelessWidget {
               ? 'Cycling through $count ${count == 1 ? 'image' : 'images'}, '
                     'one per night.'
               : 'Turn on to get a new image every night at 00:00.',
+        ),
+      ),
+    );
+  }
+}
+
+class _TargetCard extends StatelessWidget {
+  const _TargetCard({required this.controller});
+
+  final WallpaperController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final lockScreen = controller.lockScreenEnabled;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(
+                  Icons.wallpaper_rounded,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Where to apply',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        lockScreen
+                            ? 'The same image covers the home and lock screens.'
+                            : 'Only the home screen changes; your lock screen '
+                                  'wallpaper is left alone.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
+                showSelectedIcon: false,
+                style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                segments: const <ButtonSegment<bool>>[
+                  ButtonSegment<bool>(
+                    value: false,
+                    label: Text('Home only'),
+                    icon: Icon(Icons.home_rounded),
+                  ),
+                  ButtonSegment<bool>(
+                    value: true,
+                    label: Text('Home + Lock'),
+                    icon: Icon(Icons.lock_rounded),
+                  ),
+                ],
+                selected: <bool>{lockScreen},
+                onSelectionChanged: (Set<bool> selection) {
+                  controller.setLockScreen(selection.first);
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
