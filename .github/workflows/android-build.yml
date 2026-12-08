@@ -98,6 +98,18 @@ jobs:
       - name: Report APK size
         run: ls -lh build/app/outputs/flutter-apk/
 
+      # Prints the signing certificate, so the log shows whether the APK was
+      # signed with the release key (stable across builds) or the runner's
+      # throwaway debug key.
+      - name: Verify APK signature
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "::warning::apksigner not found, skipping signature check"
+            exit 0
+          fi
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
