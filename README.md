@@ -90,7 +90,7 @@ one.
 
 Out of the box the release build falls back to `~/.android/debug.keystore`.
 That file is generated per machine, and a GitHub-hosted runner starts empty, so
-every CI run produced a *different* certificate — that is why updates were
+every CI run produced a _different_ certificate — that is why updates were
 rejected.
 
 ### One-time setup
