@@ -97,12 +97,18 @@ rejected.
 
 ```bash
 # 1. Create a keystore (keep it, and its passwords, somewhere safe).
+#    keytool warns that JKS is a proprietary format - harmless, Android signs
+#    with JKS or PKCS12 equally well.
 keytool -genkeypair -v -keystore android/release.jks -storetype JKS \
   -keyalg RSA -keysize 2048 -validity 10000 -alias wallpaper
 
-# 2. Base64 it for GitHub: Linux
-base64 -w0 android/release.jks | pbcopy 2>/dev/null || base64 -w0 android/release.jks
-# macOS: base64 -i android/release.jks | pbcopy
+# 2. Base64 it for GitHub.
+#    Linux / headless (no clipboard): write a file, open it, copy its contents.
+base64 -w0 android/release.jks > android/release.jks.b64
+#    macOS:
+base64 -i android/release.jks | pbcopy
+#    With the GitHub CLI, no copying needed:
+gh secret set ANDROID_KEYSTORE_BASE64 < android/release.jks.b64
 
 # 3. Add these repository secrets
 #    ANDROID_KEYSTORE_BASE64    the base64 string from step 2
@@ -110,6 +116,9 @@ base64 -w0 android/release.jks | pbcopy 2>/dev/null || base64 -w0 android/releas
 #    ANDROID_KEY_ALIAS          e.g. wallpaper
 #    ANDROID_KEY_PASSWORD       the key password
 ```
+
+`android/release.jks`, `key.properties` and `*.jks.b64` are all gitignored —
+never commit them.
 
 The workflow writes `android/release.jks` and `android/key.properties` from
 those secrets before building; both are gitignored. Without the secret the
