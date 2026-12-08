@@ -80,12 +80,65 @@ Android may run up to an hour late. Some OEM battery managers also delay
 background alarms; the app does not request an exemption from battery
 optimisation.
 
+## Signing
+
+Release APKs must be signed with the same key every time, otherwise Android
+refuses to install a new build over an existing one
+(`INSTALL_FAILED_UPDATE_INCOMPATIBLE` / "App not installed"). Updating an APK is
+only allowed when the new file carries the same certificate as the installed
+one.
+
+Out of the box the release build falls back to `~/.android/debug.keystore`.
+That file is generated per machine, and a GitHub-hosted runner starts empty, so
+every CI run produced a *different* certificate — that is why updates were
+rejected.
+
+### One-time setup
+
+```bash
+# 1. Create a keystore (keep it, and its passwords, somewhere safe).
+keytool -genkeypair -v -keystore android/release.jks -storetype JKS \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias wallpaper
+
+# 2. Base64 it for GitHub: Linux
+base64 -w0 android/release.jks | pbcopy 2>/dev/null || base64 -w0 android/release.jks
+# macOS: base64 -i android/release.jks | pbcopy
+
+# 3. Add these repository secrets
+#    ANDROID_KEYSTORE_BASE64    the base64 string from step 2
+#    ANDROID_KEYSTORE_PASSWORD  the store password
+#    ANDROID_KEY_ALIAS          e.g. wallpaper
+#    ANDROID_KEY_PASSWORD       the key password
+```
+
+The workflow writes `android/release.jks` and `android/key.properties` from
+those secrets before building; both are gitignored. Without the secret the
+build still succeeds but prints a warning and produces a debug-signed APK that
+cannot update an install. To sign locally, create the same two files yourself:
+
+```properties
+# android/key.properties
+storeFile=release.jks
+storePassword=...
+keyAlias=wallpaper
+keyPassword=...
+```
+
+CI also passes `--build-number=${{ github.run_number }}`, so each build gets a
+higher `versionCode` and sideloaded updates never look like a downgrade.
+
+> Installing the first APK built with the new key still needs one uninstall,
+> because the currently installed copy was signed with a previous throwaway
+> debug key. After that, updates install normally. If you lose the keystore you
+> have to go through that once more — there is no way to migrate an app to a new
+> signing key on-device.
+
 ## Development
 
 ```bash
 flutter pub get
 flutter analyze        # currently: no issues
-flutter test           # 5 tests
+flutter test           # 7 tests
 flutter run            # needs a connected Android device/emulator
 flutter build apk --debug
 ```
