@@ -154,8 +154,9 @@ class HomePage extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
                       child: Text(
-                        'Tap any image to apply it right away. Add or remove '
-                        'files in assets/wallpapers/ to change this folder.',
+                        'Tap any image to apply it right away. These images '
+                        'ship with the app and rotate automatically each '
+                        'night.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           height: 1.4,
@@ -524,8 +525,8 @@ class _EmptyState extends StatelessWidget {
           Text('No images found', style: theme.textTheme.titleSmall),
           const SizedBox(height: 4),
           Text(
-            'Add .jpg, .png or .webp files to assets/wallpapers/ and rebuild '
-            'the app.',
+            'This build has no bundled wallpapers. Add images to '
+            'assets/wallpapers/ and rebuild the app.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
