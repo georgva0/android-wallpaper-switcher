@@ -24,8 +24,8 @@ lib/
     MidnightReceiver.kt         runs at 00:00: swaps the image, re-arms
     BootReceiver.kt             re-arms after reboot / update / clock change
     WallpaperBridge.kt          pushes state changes to a running Flutter UI
-assets/wallpapers/              the image folder (6 generated placeholders)
-tool/generate_wallpapers.py     regenerates the placeholder images
+assets/wallpapers/              the image folder (30 generated placeholders)
+tool/generate_wallpapers.py     regenerates the 30 placeholder images
 test/widget_test.dart           unit + widget tests
 ```
 
@@ -39,6 +39,12 @@ why the samples are prefixed `01-`, `02-`, ...).
 
 Tap any thumbnail to apply it immediately; otherwise the sequence simply
 advances one image per night and wraps around at the end.
+
+The gallery shows **six images per page** and you swipe sideways for the next
+six (30 bundled images = 5 pages). To change the page size, adjust
+`_WallpaperPager.perPage` in `lib/src/home_page.dart` — the grid is
+`perPage / columns` rows of `columns` tiles, so a page size that is not a
+multiple of `columns` leaves gaps on the last page.
 
 Wide (e.g. 1080x2340) images look best — Android crops to fit the screen.
 

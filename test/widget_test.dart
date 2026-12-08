@@ -72,13 +72,24 @@ void main() {
 
     expect(find.text('Midnight Wallpaper'), findsWidgets);
     expect(find.text('Wallpaper folder'), findsOneWidget);
-    // 6 sample images ship in assets/wallpapers/.
-    expect(find.text('6 images'), findsOneWidget);
+    // 30 sample images ship in assets/wallpapers/.
+    expect(find.text('30 images'), findsOneWidget);
     // The home/lock screen choice is offered to the user.
     expect(find.text('Where to apply'), findsOneWidget);
     expect(find.text('Home only'), findsOneWidget);
     expect(find.text('Home + Lock'), findsOneWidget);
     // Native scheduling is unavailable in the test host.
     expect(find.text('Preview mode'), findsOneWidget);
+
+    // The gallery pages six at a time, so 30 images make five pages.
+    final semantics = tester.ensureSemantics();
+    expect(find.text('1/5'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Apply ')), findsNWidgets(6));
+
+    await tester.fling(find.byType(PageView), const Offset(-400, 0), 1200);
+    await tester.pumpAndSettle();
+    expect(find.text('2/5'), findsOneWidget);
+
+    semantics.dispose();
   });
 }

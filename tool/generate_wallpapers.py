@@ -40,8 +40,16 @@ def glow(img, center, radius, color, strength=120):
     return Image.blend(img, Image.blend(img, layer, 1.0), 0.55)
 
 
-def add(img, layer):
-    return Image.blend(img, layer, 0.75) if False else img
+def shift_hue(img, degrees, saturation=1.0):
+    """Rotates hues; enough to make each variant of a scene feel distinct."""
+    if degrees == 0 and saturation == 1.0:
+        return img
+    hue, sat, value = img.convert("HSV").split()
+    delta = int(round(degrees / 360.0 * 256)) % 256
+    hue = hue.point(lambda p: (p + delta) % 256)
+    if saturation != 1.0:
+        sat = sat.point(lambda p: min(255, int(p * saturation)))
+    return Image.merge("HSV", (hue, sat, value)).convert("RGB")
 
 
 def sunset():
@@ -155,21 +163,50 @@ def minimal_dunes():
     return img
 
 
+SCENES = [
+    ("sunset", sunset),
+    ("night-sky", night_sky),
+    ("forest", forest),
+    ("ocean", ocean),
+    ("aurora", aurora),
+    ("dunes", minimal_dunes),
+]
+
+# Five looks per scene, so the app gets 30 wallpapers in total. Variants are
+# named by number rather than by colour, since the same hue rotation lands on a
+# different palette for each scene.
+VARIANTS = [
+    (0, 1.0),
+    (32, 1.06),
+    (-32, 1.06),
+    (78, 1.10),
+    (140, 1.10),
+]
+
+# The gallery shows six at a time; keep in sync with lib/src/home_page.dart.
+PER_PAGE = 6
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    scenes = [
-        ("01-sunset.jpg", sunset),
-        ("02-night-sky.jpg", night_sky),
-        ("03-forest.jpg", forest),
-        ("04-ocean.jpg", ocean),
-        ("05-aurora.jpg", aurora),
-        ("06-dunes.jpg", minimal_dunes),
-    ]
-    for name, fn in scenes:
-        img = fn().filter(ImageFilter.GaussianBlur(0.4))
-        path = os.path.abspath(os.path.join(OUT_DIR, name))
-        img.save(path, "JPEG", quality=88, optimize=True)
-        print(f"wrote {path} ({os.path.getsize(path) // 1024} KB)")
+    for name in os.listdir(OUT_DIR):
+        if name.lower().endswith((".jpg", ".jpeg", ".png")):
+            os.remove(os.path.join(OUT_DIR, name))
+
+    index = 1
+    for scene_name, scene in SCENES:
+        base = scene()
+        for number, (hue, saturation) in enumerate(VARIANTS, start=1):
+            img = shift_hue(base, hue, saturation).filter(
+                ImageFilter.GaussianBlur(0.4)
+            )
+            stem = scene_name if number == 1 else f"{scene_name}-{number}"
+            path = os.path.abspath(os.path.join(OUT_DIR, f"{index:02d}-{stem}.jpg"))
+            img.save(path, "JPEG", quality=86, optimize=True)
+            print(f"wrote {os.path.basename(path)} ({os.path.getsize(path) // 1024} KB)")
+            index += 1
+
+    print(f"\n{index - 1} wallpapers, {PER_PAGE} per page in the app")
 
 
 if __name__ == "__main__":

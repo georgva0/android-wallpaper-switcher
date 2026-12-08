@@ -129,25 +129,14 @@ class HomePage extends StatelessWidget {
                   if (wallpapers.isEmpty)
                     const SliverToBoxAdapter(child: _EmptyState())
                   else
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-                      sliver: SliverGrid.builder(
-                        gridDelegate:
-                            const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 160,
-                              mainAxisSpacing: 12,
-                              crossAxisSpacing: 12,
-                              childAspectRatio: 0.62,
-                            ),
-                        itemCount: wallpapers.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          return _WallpaperTile(
-                            asset: wallpapers[index],
-                            index: index,
-                            selected: controller.activeIndex == index,
-                            onTap: () => controller.applyNow(index),
-                          );
-                        },
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                        child: _WallpaperPager(
+                          wallpapers: wallpapers,
+                          activeIndex: controller.activeIndex,
+                          onSelect: controller.applyNow,
+                        ),
                       ),
                     ),
                   SliverToBoxAdapter(
@@ -433,6 +422,223 @@ class _Banner extends StatelessWidget {
           ),
           if (actionLabel != null && onAction != null)
             TextButton(onPressed: onAction, child: Text(actionLabel!)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shows the folder six at a time; swipe sideways for the next six.
+class _WallpaperPager extends StatefulWidget {
+  const _WallpaperPager({
+    required this.wallpapers,
+    required this.activeIndex,
+    required this.onSelect,
+  });
+
+  static const int perPage = 6;
+  static const int columns = 3;
+  static const int rows = perPage ~/ columns;
+  static const double spacing = 12;
+
+  /// Roughly the aspect ratio of the bundled 1080x2340 images.
+  static const double tileAspectRatio = 0.62;
+
+  final List<String> wallpapers;
+  final int activeIndex;
+  final ValueChanged<int> onSelect;
+
+  @override
+  State<_WallpaperPager> createState() => _WallpaperPagerState();
+}
+
+class _WallpaperPagerState extends State<_WallpaperPager> {
+  late final PageController _controller;
+  late int _page;
+
+  int get _pageCount => (widget.wallpapers.length / _WallpaperPager.perPage)
+      .ceil()
+      .clamp(1, 9999);
+
+  int get _activePage => widget.activeIndex < 0
+      ? 0
+      : widget.activeIndex ~/ _WallpaperPager.perPage;
+
+  int _clampPage(int page) => page.clamp(0, _pageCount - 1);
+
+  @override
+  void initState() {
+    super.initState();
+    _page = _clampPage(_activePage);
+    _controller = PageController(initialPage: _page);
+  }
+
+  @override
+  void didUpdateWidget(_WallpaperPager oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Follow the active wallpaper only when it actually changed (for example
+    // after the midnight rotation), never while the user is browsing another
+    // page.
+    if (oldWidget.activeIndex == widget.activeIndex) {
+      return;
+    }
+    final page = _clampPage(_activePage);
+    if (page == _page) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      _controller.animateToPage(
+        page,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        const columns = _WallpaperPager.columns;
+        const spacing = _WallpaperPager.spacing;
+        final tileWidth =
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
+        final tileHeight = tileWidth / _WallpaperPager.tileAspectRatio;
+        final pageHeight =
+            tileHeight * _WallpaperPager.rows +
+            spacing * (_WallpaperPager.rows - 1);
+
+        return Column(
+          children: <Widget>[
+            SizedBox(
+              height: pageHeight,
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: _pageCount,
+                onPageChanged: (int page) => setState(() => _page = page),
+                itemBuilder: (BuildContext context, int page) {
+                  return _WallpaperPage(
+                    wallpapers: widget.wallpapers,
+                    startIndex: page * _WallpaperPager.perPage,
+                    activeIndex: widget.activeIndex,
+                    onSelect: widget.onSelect,
+                  );
+                },
+              ),
+            ),
+            if (_pageCount > 1) ...<Widget>[
+              const SizedBox(height: 14),
+              _PageIndicator(current: _page, count: _pageCount),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One page of the pager: a [_WallpaperPager.rows] by
+/// [_WallpaperPager.columns] grid.
+class _WallpaperPage extends StatelessWidget {
+  const _WallpaperPage({
+    required this.wallpapers,
+    required this.startIndex,
+    required this.activeIndex,
+    required this.onSelect,
+  });
+
+  final List<String> wallpapers;
+  final int startIndex;
+  final int activeIndex;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        for (int row = 0; row < _WallpaperPager.rows; row++) ...<Widget>[
+          if (row > 0) const SizedBox(height: _WallpaperPager.spacing),
+          Expanded(
+            child: Row(
+              children: <Widget>[
+                for (
+                  int column = 0;
+                  column < _WallpaperPager.columns;
+                  column++
+                ) ...<Widget>[
+                  if (column > 0)
+                    const SizedBox(width: _WallpaperPager.spacing),
+                  Expanded(
+                    child: _buildSlot(
+                      startIndex + row * _WallpaperPager.columns + column,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildSlot(int index) {
+    if (index >= wallpapers.length) {
+      return const SizedBox.shrink();
+    }
+    return _WallpaperTile(
+      asset: wallpapers[index],
+      index: index,
+      selected: activeIndex == index,
+      onTap: () => onSelect(index),
+    );
+  }
+}
+
+class _PageIndicator extends StatelessWidget {
+  const _PageIndicator({required this.current, required this.count});
+
+  final int current;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      label: 'Page ${current + 1} of $count',
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          for (int i = 0; i < count; i++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              height: 6,
+              width: i == current ? 18 : 6,
+              decoration: BoxDecoration(
+                color: i == current
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.outlineVariant,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          const SizedBox(width: 10),
+          Text(
+            '${current + 1}/$count',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );
