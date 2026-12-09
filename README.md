@@ -54,7 +54,7 @@ Wide (e.g. 1080x2340) images look best — Android crops to fit the screen.
   `AlarmManager.setExactAndAllowWhileIdle` alarm for the next local midnight.
 - `MidnightReceiver` applies the next image with `WallpaperManager`, then arms
   the following midnight, so exactly one alarm is ever pending.
-- The **Where to apply** control (`lockScreenEnabled`, on by default) chooses the
+- The **Options** control (`lockScreenEnabled`, on by default) chooses the
   target: `Home + Lock` uses `FLAG_SYSTEM or FLAG_LOCK`, while `Home only` uses
   `FLAG_SYSTEM` and leaves an existing lock screen wallpaper untouched.
   Changing it re-applies the current image immediately. If a device rejects the

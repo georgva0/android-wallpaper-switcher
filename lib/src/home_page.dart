@@ -37,8 +37,8 @@ class HomePage extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                     child: Text(
-                      'Your home and lock screens pick a new image from the '
-                      'folder below every night at 00:00 device time.',
+                      'Every midnight, your home and lock screens pick a new image from the '
+                      'wallpaper folder below.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                         height: 1.4,
@@ -144,7 +144,7 @@ class HomePage extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
                       child: Text(
                         'Tap any image to apply it right away. These images '
-                        'ship with the app and rotate automatically each '
+                        'are built in the app and rotate automatically each '
                         'night.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
@@ -178,7 +178,7 @@ class _PreviewCard extends StatelessWidget {
     final String caption;
     if (next != null && controller.rotationEnabled) {
       caption =
-          'Next change ${formatDateTime(next)} · in ${formatCountdown(next)}';
+          'Next change: ${formatDateTime(next)} · in ${formatCountdown(next)}';
     } else if (active != null) {
       caption =
           'Applied ${formatDateTime(controller.lastChangeAt ?? DateTime.now())}';
@@ -277,8 +277,8 @@ class _RotationCard extends StatelessWidget {
         subtitle: Text(
           controller.rotationEnabled
               ? 'Cycling through $count ${count == 1 ? 'image' : 'images'}, '
-                    'one per night.'
-              : 'Turn on to get a new image every night at 00:00.',
+                    'every night.'
+              : 'Turn on to get a new background image every night at 00:00.',
         ),
       ),
     );
@@ -316,7 +316,7 @@ class _TargetCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Where to apply',
+                        'Options',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -324,9 +324,9 @@ class _TargetCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         lockScreen
-                            ? 'The same image covers the home and lock screens.'
+                            ? 'The same image applies to both the home and lock screens.'
                             : 'Only the home screen changes; your lock screen '
-                                  'wallpaper is left alone.',
+                                  'wallpaper stays the same.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           height: 1.35,

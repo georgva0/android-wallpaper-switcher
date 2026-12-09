@@ -75,7 +75,7 @@ void main() {
     // 30 sample images ship in assets/wallpapers/.
     expect(find.text('30 images'), findsOneWidget);
     // The home/lock screen choice is offered to the user.
-    expect(find.text('Where to apply'), findsOneWidget);
+    expect(find.text('Options'), findsOneWidget);
     expect(find.text('Home only'), findsOneWidget);
     expect(find.text('Home + Lock'), findsOneWidget);
     // Native scheduling is unavailable in the test host.
