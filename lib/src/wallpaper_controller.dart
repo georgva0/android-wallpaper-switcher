@@ -144,7 +144,7 @@ class WallpaperController extends ChangeNotifier with WidgetsBindingObserver {
     final index = snapshot.activeIndex;
     if (index >= 0 && index < _wallpapers.length) {
       _statusMessage =
-          'Midnight rotation applied ${WallpaperCatalog.displayName(_wallpapers[index])}.';
+          'Midnight rotation applied: ${WallpaperCatalog.displayName(_wallpapers[index])}.';
     }
     notifyListeners();
   }
