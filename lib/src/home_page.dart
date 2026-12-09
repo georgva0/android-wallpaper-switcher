@@ -276,8 +276,7 @@ class _RotationCard extends StatelessWidget {
         title: const Text('Change wallpaper at midnight'),
         subtitle: Text(
           controller.rotationEnabled
-              ? 'Cycling through $count ${count == 1 ? 'image' : 'images'}, '
-                    'every night.'
+              ? 'Cycling through $count ${count == 1 ? 'image' : 'images'}'
               : 'Turn on to get a new background image every night at 00:00.',
         ),
       ),
