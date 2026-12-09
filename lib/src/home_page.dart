@@ -144,7 +144,7 @@ class HomePage extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
                       child: Text(
                         'Tap any image to apply it right away. These images '
-                        'are built in the app and rotate automatically each '
+                        'are built into the app and rotate automatically each '
                         'night.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
@@ -316,7 +316,7 @@ class _TargetCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Options',
+                        'Apply to',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -665,7 +665,7 @@ class _WallpaperTile extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Apply ${WallpaperCatalog.displayName(asset)}',
+      label: 'Use ${WallpaperCatalog.displayName(asset)} as wallpaper',
       child: InkWell(
         onTap: onTap,
         borderRadius: radius,

@@ -75,7 +75,7 @@ void main() {
     // 30 sample images ship in assets/wallpapers/.
     expect(find.text('30 images'), findsOneWidget);
     // The home/lock screen choice is offered to the user.
-    expect(find.text('Options'), findsOneWidget);
+    expect(find.text('Apply to'), findsOneWidget);
     expect(find.text('Home only'), findsOneWidget);
     expect(find.text('Home + Lock'), findsOneWidget);
     // Native scheduling is unavailable in the test host.
@@ -84,7 +84,10 @@ void main() {
     // The gallery pages six at a time, so 30 images make five pages.
     final semantics = tester.ensureSemantics();
     expect(find.text('1/5'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^Apply ')), findsNWidgets(6));
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Use .+ as wallpaper$')),
+      findsNWidgets(6),
+    );
 
     await tester.fling(find.byType(PageView), const Offset(-400, 0), 1200);
     await tester.pumpAndSettle();
