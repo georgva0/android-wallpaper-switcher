@@ -19,6 +19,7 @@ lib/
     MainActivity.kt             FlutterActivity + MethodChannel handlers
     WallpaperState.kt           SharedPreferences-backed state
     WallpaperApplier.kt         WallpaperManager.setStream from a bundled asset
+    WallpaperComposer.kt        fits the image to the screen aspect (tablets)
     Rotation.kt                 "apply index" / "advance to next"
     AlarmScheduler.kt           arms the next midnight alarm
     MidnightReceiver.kt         runs at 00:00: swaps the image, re-arms
@@ -41,7 +42,7 @@ Tap any thumbnail to apply it immediately; otherwise the sequence simply
 advances one image per night and wraps around at the end.
 
 The gallery pages through the folder: **six at a time** on a phone (3 columns ×
-2 rows) and **eight at a time** on a wide layout (4 × 2), swiping sideways for
+2 rows) and **eight to ten at a time** on a wide layout, swiping sideways for
 the next page. Page size is derived from `columns * rows` in
 `_WallpaperPager`, so a count that is not a multiple of the page size leaves
 gaps on the last page.
@@ -54,7 +55,8 @@ gaps on the last page.
 | --- | --- | --- |
 | Structure | one scrolling column | controls pane (≈360 px) beside the gallery |
 | Preview height | fixed 360 | 36 % of the window height, clamped 150–320 |
-| Gallery | 3 × 2 = 6 per page | 4 × 2 = 8 per page, 3 columns if the pane is narrow |
+| Gallery | 3 × 2 = 6 per page | 3–6 columns × 2 rows, sized so the pane needs no scrolling |
+| Preview | cropped hero | the picture fitted over a darkened zoom, as the tablet wallpaper is composed |
 | Intro paragraph | always | hidden in short panes (< 500 px, e.g. landscape phones) |
 | Refresh | pull to refresh | refresh button in the header |
 
@@ -69,6 +71,11 @@ Wide (e.g. 1080x2340) images look best — Android crops to fit the screen.
   `AlarmManager.setExactAndAllowWhileIdle` alarm for the next local midnight.
 - `MidnightReceiver` applies the next image with `WallpaperManager`, then arms
   the following midnight, so exactly one alarm is ever pending.
+- When the screen aspect differs a lot from the portrait image (tablets,
+  landscape), `WallpaperComposer` builds a display-sized bitmap first: the
+  whole picture fitted and centred over a blurred, darkened copy of itself.
+  Without it the launcher's cover-scaling would show only a thin band of a
+  1080x2340 image on a 16:10 screen. On phones the image is used as is.
 - The **Apply to** control (`lockScreenEnabled`, on by default) chooses the
   target: `Home + Lock` uses `FLAG_SYSTEM or FLAG_LOCK`, while `Home only` uses
   `FLAG_SYSTEM` and leaves an existing lock screen wallpaper untouched.

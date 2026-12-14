@@ -128,6 +128,38 @@ void main() {
       find.bySemanticsLabel(RegExp(r'^Use .+ as wallpaper$')),
       findsNWidgets(8),
     );
+
+    // Pagination and the footer note are inside the window, so the gallery
+    // pane needs no vertical scrolling.
+    final footer = tester.getRect(find.textContaining('Tap any image'));
+    expect(footer.bottom, lessThanOrEqualTo(768.0));
+    semantics.dispose();
+  });
+
+  testWidgets('large landscape tablet fits five columns without scrolling', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const WallpaperApp());
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
+    );
+    await tester.pump();
+
+    // Five columns by two rows: 30 images = three pages.
+    final semantics = tester.ensureSemantics();
+    expect(find.text('1/3'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Use .+ as wallpaper$')),
+      findsNWidgets(10),
+    );
+    expect(
+      tester.getRect(find.textContaining('Tap any image')).bottom,
+      lessThanOrEqualTo(800.0),
+    );
     semantics.dispose();
   });
 }

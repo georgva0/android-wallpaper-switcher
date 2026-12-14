@@ -138,15 +138,24 @@ class _WideHome extends StatelessWidget {
         .clamp(150.0, 320.0)
         .toDouble();
     // Give the gallery the space it needs: the controls pane shrinks on
-    // narrower windows and the grid drops a column when it has to. In a short
-    // window we want more, smaller tiles so two rows still fit.
+    // narrower windows, and the column count is chosen so two rows of tiles
+    // plus the header, pager dots and footer fit the pane without scrolling.
     final paneWidth = (constraints.maxWidth * 0.42)
         .clamp(300.0, 380.0)
         .toDouble();
     final galleryWidth = constraints.maxWidth - 48 - paneWidth - 32;
-    final fourColumns =
-        galleryWidth >= 520 || (shortPane && galleryWidth >= 340);
-    final columns = fourColumns ? 4 : 3;
+    // Window header and padding, section title, pager dots and footer note.
+    const verticalChrome = 230.0;
+    final gridBudget = (constraints.maxHeight - verticalChrome).clamp(
+      120.0,
+      2000.0,
+    );
+    const spacing = _WallpaperPager.spacing;
+    final maxTileHeight = (gridBudget - spacing) / 2;
+    final maxTileWidth = maxTileHeight * _WallpaperPager.tileAspectRatio;
+    final columns = ((galleryWidth + spacing) / (maxTileWidth + spacing))
+        .ceil()
+        .clamp(3, 6);
 
     return Scaffold(
       body: SafeArea(
@@ -202,6 +211,7 @@ class _WideHome extends StatelessWidget {
                                   _PreviewCard(
                                     controller: controller,
                                     height: previewHeight,
+                                    ambient: true,
                                   ),
                                   _Banners(
                                     controller: controller,
@@ -386,12 +396,20 @@ class _Banners extends StatelessWidget {
 }
 
 class _PreviewCard extends StatelessWidget {
-  const _PreviewCard({required this.controller, this.height = 360});
+  const _PreviewCard({
+    required this.controller,
+    this.height = 360,
+    this.ambient = false,
+  });
 
   final WallpaperController controller;
 
   /// Compact uses a tall hero card; the wide layout sizes it to the window.
   final double height;
+
+  /// Preview the tablet composition: the picture fitted over a darkened zoom
+  /// of itself, matching what [WallpaperComposer] builds natively.
+  final bool ambient;
 
   @override
   Widget build(BuildContext context) {
@@ -418,10 +436,21 @@ class _PreviewCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            if (asset != null)
-              Image.asset(asset, fit: BoxFit.cover)
-            else
-              ColoredBox(color: theme.colorScheme.surfaceContainerHighest),
+            if (asset == null)
+              ColoredBox(color: theme.colorScheme.surfaceContainerHighest)
+            else if (ambient) ...<Widget>[
+              Image.asset(
+                asset,
+                fit: BoxFit.cover,
+                color: Colors.black.withValues(alpha: 0.55),
+                colorBlendMode: BlendMode.srcOver,
+              ),
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Image.asset(asset, fit: BoxFit.contain),
+              ),
+            ] else
+              Image.asset(asset, fit: BoxFit.cover),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
