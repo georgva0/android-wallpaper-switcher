@@ -54,11 +54,11 @@ void main() {
     });
   });
 
-  testWidgets('home screen renders the bundled wallpaper folder', (
+  testWidgets('phone layout pages six wallpapers at a time', (
     WidgetTester tester,
   ) async {
-    // Tall phone-sized surface so the folder section is laid out.
-    tester.view.physicalSize = const Size(1080, 2400);
+    // Narrow but tall surface: phone layout, folder section in view.
+    tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -81,7 +81,7 @@ void main() {
     // Native scheduling is unavailable in the test host.
     expect(find.text('Preview mode'), findsOneWidget);
 
-    // The gallery pages six at a time, so 30 images make five pages.
+    // Three columns by two rows on a phone: 30 images make five pages.
     final semantics = tester.ensureSemantics();
     expect(find.text('1/5'), findsOneWidget);
     expect(
@@ -89,10 +89,45 @@ void main() {
       findsNWidgets(6),
     );
 
-    await tester.fling(find.byType(PageView), const Offset(-400, 0), 1200);
+    // Drag most of a page width, starting inside the pager so the gesture
+    // stays on screen now that the page is only ~360px wide.
+    final pager = tester.getRect(find.byType(PageView));
+    await tester.flingFrom(
+      pager.centerRight - const Offset(24, 0),
+      Offset(-(pager.width * 0.7), 0),
+      1000,
+    );
     await tester.pumpAndSettle();
     expect(find.text('2/5'), findsOneWidget);
 
+    semantics.dispose();
+  });
+
+  testWidgets('tablet layout puts the gallery beside the controls', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const WallpaperApp());
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
+    );
+    await tester.pump();
+
+    // Both panes are on screen at once, painted side by side.
+    final preview = tester.getRect(find.byType(PageView));
+    final controls = tester.getRect(find.text('Apply to'));
+    expect(controls.right, lessThan(preview.left));
+
+    // The wider pane fits four columns by two rows: 30 images = four pages.
+    final semantics = tester.ensureSemantics();
+    expect(find.text('1/4'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Use .+ as wallpaper$')),
+      findsNWidgets(8),
+    );
     semantics.dispose();
   });
 }

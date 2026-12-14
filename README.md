@@ -40,11 +40,26 @@ why the samples are prefixed `01-`, `02-`, ...).
 Tap any thumbnail to apply it immediately; otherwise the sequence simply
 advances one image per night and wraps around at the end.
 
-The gallery shows **six images per page** and you swipe sideways for the next
-six (30 bundled images = 5 pages). To change the page size, adjust
-`_WallpaperPager.perPage` in `lib/src/home_page.dart` — the grid is
-`perPage / columns` rows of `columns` tiles, so a page size that is not a
-multiple of `columns` leaves gaps on the last page.
+The gallery pages through the folder: **six at a time** on a phone (3 columns ×
+2 rows) and **eight at a time** on a wide layout (4 × 2), swiping sideways for
+the next page. Page size is derived from `columns * rows` in
+`_WallpaperPager`, so a count that is not a multiple of the page size leaves
+gaps on the last page.
+
+### Layouts
+
+`HomePage` switches at `wideBreakpoint` (700 logical px):
+
+| | Compact (< 700) | Wide (≥ 700) |
+| --- | --- | --- |
+| Structure | one scrolling column | controls pane (≈360 px) beside the gallery |
+| Preview height | fixed 360 | 36 % of the window height, clamped 150–320 |
+| Gallery | 3 × 2 = 6 per page | 4 × 2 = 8 per page, 3 columns if the pane is narrow |
+| Intro paragraph | always | hidden in short panes (< 500 px, e.g. landscape phones) |
+| Refresh | pull to refresh | refresh button in the header |
+
+The breakpoint is width-based, so tablets in both orientations and landscape
+phones get the two-pane layout while portrait phones keep the original one.
 
 Wide (e.g. 1080x2340) images look best — Android crops to fit the screen.
 

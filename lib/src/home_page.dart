@@ -9,164 +9,389 @@ class HomePage extends StatelessWidget {
 
   final WallpaperController controller;
 
+  /// Below this width the phone layout is used; above it there is room for a
+  /// preview column beside the gallery (tablets, foldables, landscape phones).
+  static const double wideBreakpoint = 700;
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: controller,
-      builder: (BuildContext context, Widget? _) {
-        final wallpapers = controller.wallpapers;
-        final theme = Theme.of(context);
-
-        return Scaffold(
-          body: RefreshIndicator(
-            onRefresh: controller.refresh,
-            child: CustomScrollView(
-              slivers: <Widget>[
-                SliverAppBar.large(
-                  title: const Text('Midnight Wallpaper'),
-                  actions: <Widget>[
-                    IconButton(
-                      tooltip: 'Alarm settings',
-                      onPressed: controller.openExactAlarmSettings,
-                      icon: const Icon(Icons.alarm_rounded),
-                    ),
-                    const SizedBox(width: 4),
-                  ],
-                ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                    child: Text(
-                      'Every midnight, your home and lock screens pick a new image from the '
-                      'wallpaper folder below.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ),
-                if (controller.isLoading)
-                  const SliverToBoxAdapter(child: _LoadingCard())
-                else ...<Widget>[
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: _PreviewCard(controller: controller),
-                    ),
-                  ),
-                  if (!controller.isNativeAvailable)
-                    const SliverToBoxAdapter(
-                      child: _Banner(
-                        icon: Icons.devices_other_rounded,
-                        title: 'Preview mode',
-                        message:
-                            'Wallpaper changes only work in the Android build. '
-                            'Everything else is ready to go.',
-                      ),
-                    )
-                  else if (!controller.exactAlarmsAllowed)
-                    SliverToBoxAdapter(
-                      child: _Banner(
-                        icon: Icons.alarm_off_rounded,
-                        title: 'Allow exact alarms',
-                        message:
-                            'Without this permission Android may delay the '
-                            'midnight change by up to an hour.',
-                        actionLabel: 'Allow',
-                        onAction: controller.openExactAlarmSettings,
-                      ),
-                    ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                      child: _RotationCard(controller: controller),
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                      child: _TargetCard(controller: controller),
-                    ),
-                  ),
-                  if (controller.statusMessage != null)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-                        child: Text(
-                          controller.statusMessage!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.primary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              'Wallpaper folder',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '${wallpapers.length} '
-                            '${wallpapers.length == 1 ? 'image' : 'images'}',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (wallpapers.isEmpty)
-                    const SliverToBoxAdapter(child: _EmptyState())
-                  else
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                        child: _WallpaperPager(
-                          wallpapers: wallpapers,
-                          activeIndex: controller.activeIndex,
-                          onSelect: controller.applyNow,
-                        ),
-                      ),
-                    ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
-                      child: Text(
-                        'Tap any image to apply it right away. These images '
-                        'are built into the app and rotate automatically each '
-                        'night.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+      builder: (BuildContext context, Widget? child) {
+        return LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            if (constraints.maxWidth >= wideBreakpoint) {
+              return _WideHome(
+                controller: controller,
+                constraints: constraints,
+              );
+            }
+            return _buildCompact(context);
+          },
         );
       },
     );
   }
+
+  Widget _buildCompact(BuildContext context) {
+    final wallpapers = controller.wallpapers;
+
+    return Scaffold(
+      body: RefreshIndicator(
+        onRefresh: controller.refresh,
+        child: CustomScrollView(
+          slivers: <Widget>[
+            SliverAppBar.large(
+              title: const Text('Midnight Wallpaper'),
+              actions: <Widget>[
+                IconButton(
+                  tooltip: 'Alarm settings',
+                  onPressed: controller.openExactAlarmSettings,
+                  icon: const Icon(Icons.alarm_rounded),
+                ),
+                const SizedBox(width: 4),
+              ],
+            ),
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: _IntroText(),
+              ),
+            ),
+            if (controller.isLoading)
+              const SliverToBoxAdapter(child: _LoadingCard())
+            else ...<Widget>[
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _PreviewCard(controller: controller),
+                ),
+              ),
+              SliverToBoxAdapter(child: _Banners(controller: controller)),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  child: _RotationCard(controller: controller),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: _TargetCard(controller: controller),
+                ),
+              ),
+              if (controller.statusMessage != null)
+                SliverToBoxAdapter(
+                  child: _StatusLine(
+                    message: controller.statusMessage!,
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+                  ),
+                ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
+                  child: _GalleryHeader(count: wallpapers.length),
+                ),
+              ),
+              if (wallpapers.isEmpty)
+                const SliverToBoxAdapter(child: _EmptyState())
+              else
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                    child: _WallpaperPager(
+                      wallpapers: wallpapers,
+                      activeIndex: controller.activeIndex,
+                      onSelect: controller.applyNow,
+                    ),
+                  ),
+                ),
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(24, 0, 24, 40),
+                  child: _FooterNote(),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tablet / landscape layout: a fixed controls column beside the gallery.
+class _WideHome extends StatelessWidget {
+  const _WideHome({required this.controller, required this.constraints});
+
+  final WallpaperController controller;
+  final BoxConstraints constraints;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final wallpapers = controller.wallpapers;
+    final shortPane = constraints.maxHeight < 500;
+    // Portrait-ish preview, sized so the controls underneath can be reached
+    // without scrolling far even in a landscape phone window.
+    final previewHeight = (constraints.maxHeight * 0.36)
+        .clamp(150.0, 320.0)
+        .toDouble();
+    // Give the gallery the space it needs: the controls pane shrinks on
+    // narrower windows and the grid drops a column when it has to. In a short
+    // window we want more, smaller tiles so two rows still fit.
+    final paneWidth = (constraints.maxWidth * 0.42)
+        .clamp(300.0, 380.0)
+        .toDouble();
+    final galleryWidth = constraints.maxWidth - 48 - paneWidth - 32;
+    final fourColumns =
+        galleryWidth >= 520 || (shortPane && galleryWidth >= 340);
+    final columns = fourColumns ? 4 : 3;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 10, 12, 0),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      'Midnight Wallpaper',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Refresh',
+                    onPressed: controller.refresh,
+                    icon: const Icon(Icons.refresh_rounded),
+                  ),
+                  IconButton(
+                    tooltip: 'Alarm settings',
+                    onPressed: controller.openExactAlarmSettings,
+                    icon: const Icon(Icons.alarm_rounded),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        SizedBox(
+                          width: paneWidth,
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                if (!shortPane) ...<Widget>[
+                                  const _IntroText(),
+                                  const SizedBox(height: 16),
+                                ],
+                                if (controller.isLoading)
+                                  const _LoadingCard()
+                                else ...<Widget>[
+                                  _PreviewCard(
+                                    controller: controller,
+                                    height: previewHeight,
+                                  ),
+                                  _Banners(
+                                    controller: controller,
+                                    margin: const EdgeInsets.only(top: 12),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  _RotationCard(controller: controller),
+                                  const SizedBox(height: 12),
+                                  _TargetCard(controller: controller),
+                                  if (controller.statusMessage != null)
+                                    _StatusLine(
+                                      message: controller.statusMessage!,
+                                      padding: const EdgeInsets.fromLTRB(
+                                        4,
+                                        12,
+                                        4,
+                                        0,
+                                      ),
+                                    ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 32),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                _GalleryHeader(count: wallpapers.length),
+                                const SizedBox(height: 12),
+                                if (wallpapers.isEmpty)
+                                  const _EmptyState()
+                                else
+                                  _WallpaperPager(
+                                    wallpapers: wallpapers,
+                                    activeIndex: controller.activeIndex,
+                                    onSelect: controller.applyNow,
+                                    columns: columns,
+                                    rows: 2,
+                                  ),
+                                const SizedBox(height: 16),
+                                const _FooterNote(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IntroText extends StatelessWidget {
+  const _IntroText();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      'Every midnight, your home and lock screens pick a new image from the '
+      'wallpaper folder below.',
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+        height: 1.4,
+      ),
+    );
+  }
+}
+
+class _GalleryHeader extends StatelessWidget {
+  const _GalleryHeader({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            'Wallpaper folder',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        Text(
+          '$count ${count == 1 ? 'image' : 'images'}',
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({required this.message, required this.padding});
+
+  final String message;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: padding,
+      child: Text(
+        message,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+}
+
+class _FooterNote extends StatelessWidget {
+  const _FooterNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      'Tap any image to apply it right away. These images are built into the '
+      'app and rotate automatically each night.',
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+        height: 1.4,
+      ),
+    );
+  }
+}
+
+class _Banners extends StatelessWidget {
+  const _Banners({
+    required this.controller,
+    this.margin = const EdgeInsets.fromLTRB(20, 16, 20, 0),
+  });
+
+  final WallpaperController controller;
+  final EdgeInsets margin;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!controller.isNativeAvailable) {
+      return _Banner(
+        icon: Icons.devices_other_rounded,
+        title: 'Preview mode',
+        message:
+            'Wallpaper changes only work in the Android build. '
+            'Everything else is ready to go.',
+        margin: margin,
+      );
+    }
+    if (!controller.exactAlarmsAllowed) {
+      return _Banner(
+        icon: Icons.alarm_off_rounded,
+        title: 'Allow exact alarms',
+        message:
+            'Without this permission Android may delay the midnight change '
+            'by up to an hour.',
+        actionLabel: 'Allow',
+        onAction: controller.openExactAlarmSettings,
+        margin: margin,
+      );
+    }
+    return const SizedBox.shrink();
+  }
 }
 
 class _PreviewCard extends StatelessWidget {
-  const _PreviewCard({required this.controller});
+  const _PreviewCard({required this.controller, this.height = 360});
 
   final WallpaperController controller;
+
+  /// Compact uses a tall hero card; the wide layout sizes it to the window.
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +412,7 @@ class _PreviewCard extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 360,
+      height: height,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: Stack(
@@ -374,6 +599,7 @@ class _Banner extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.margin = const EdgeInsets.fromLTRB(20, 16, 20, 0),
   });
 
   final IconData icon;
@@ -381,12 +607,13 @@ class _Banner extends StatelessWidget {
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final EdgeInsets margin;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      margin: margin,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.55),
@@ -433,11 +660,16 @@ class _WallpaperPager extends StatefulWidget {
     required this.wallpapers,
     required this.activeIndex,
     required this.onSelect,
+    this.columns = 3,
+    this.rows = 2,
   });
 
-  static const int perPage = 6;
-  static const int columns = 3;
-  static const int rows = perPage ~/ columns;
+  /// Six tiles per page on phones, more on the wider gallery pane.
+  final int columns;
+  final int rows;
+
+  int get perPage => columns * rows;
+
   static const double spacing = 12;
 
   /// Roughly the aspect ratio of the bundled 1080x2340 images.
@@ -455,13 +687,11 @@ class _WallpaperPagerState extends State<_WallpaperPager> {
   late final PageController _controller;
   late int _page;
 
-  int get _pageCount => (widget.wallpapers.length / _WallpaperPager.perPage)
-      .ceil()
-      .clamp(1, 9999);
+  int get _pageCount =>
+      (widget.wallpapers.length / widget.perPage).ceil().clamp(1, 9999);
 
-  int get _activePage => widget.activeIndex < 0
-      ? 0
-      : widget.activeIndex ~/ _WallpaperPager.perPage;
+  int get _activePage =>
+      widget.activeIndex < 0 ? 0 : widget.activeIndex ~/ widget.perPage;
 
   int _clampPage(int page) => page.clamp(0, _pageCount - 1);
 
@@ -507,14 +737,13 @@ class _WallpaperPagerState extends State<_WallpaperPager> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        const columns = _WallpaperPager.columns;
+        final columns = widget.columns;
+        final rows = widget.rows;
         const spacing = _WallpaperPager.spacing;
         final tileWidth =
             (constraints.maxWidth - spacing * (columns - 1)) / columns;
         final tileHeight = tileWidth / _WallpaperPager.tileAspectRatio;
-        final pageHeight =
-            tileHeight * _WallpaperPager.rows +
-            spacing * (_WallpaperPager.rows - 1);
+        final pageHeight = tileHeight * rows + spacing * (rows - 1);
 
         return Column(
           children: <Widget>[
@@ -527,8 +756,10 @@ class _WallpaperPagerState extends State<_WallpaperPager> {
                 itemBuilder: (BuildContext context, int page) {
                   return _WallpaperPage(
                     wallpapers: widget.wallpapers,
-                    startIndex: page * _WallpaperPager.perPage,
+                    startIndex: page * widget.perPage,
                     activeIndex: widget.activeIndex,
+                    columns: columns,
+                    rows: rows,
                     onSelect: widget.onSelect,
                   );
                 },
@@ -545,41 +776,38 @@ class _WallpaperPagerState extends State<_WallpaperPager> {
   }
 }
 
-/// One page of the pager: a [_WallpaperPager.rows] by
-/// [_WallpaperPager.columns] grid.
+/// One page of the pager: a [rows] by [columns] grid of tiles.
 class _WallpaperPage extends StatelessWidget {
   const _WallpaperPage({
     required this.wallpapers,
     required this.startIndex,
     required this.activeIndex,
+    required this.columns,
+    required this.rows,
     required this.onSelect,
   });
 
   final List<String> wallpapers;
   final int startIndex;
   final int activeIndex;
+  final int columns;
+  final int rows;
   final ValueChanged<int> onSelect;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
-        for (int row = 0; row < _WallpaperPager.rows; row++) ...<Widget>[
+        for (int row = 0; row < rows; row++) ...<Widget>[
           if (row > 0) const SizedBox(height: _WallpaperPager.spacing),
           Expanded(
             child: Row(
               children: <Widget>[
-                for (
-                  int column = 0;
-                  column < _WallpaperPager.columns;
-                  column++
-                ) ...<Widget>[
+                for (int column = 0; column < columns; column++) ...<Widget>[
                   if (column > 0)
                     const SizedBox(width: _WallpaperPager.spacing),
                   Expanded(
-                    child: _buildSlot(
-                      startIndex + row * _WallpaperPager.columns + column,
-                    ),
+                    child: _buildSlot(startIndex + row * columns + column),
                   ),
                 ],
               ],
