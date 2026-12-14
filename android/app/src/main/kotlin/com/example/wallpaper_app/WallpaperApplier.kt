@@ -62,24 +62,6 @@ internal object WallpaperApplier {
 
     private fun setFromAsset(context: Context, key: String, flags: Int) {
         val manager = WallpaperManager.getInstance(context)
-
-        // On tablets the screen aspect is far from the portrait 9:19.5 image,
-        // so hand the system a composed bitmap instead of letting it crop the
-        // picture down to a strip. Null means the image fits already.
-        val fitted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            WallpaperComposer.buildFitBitmap(context, key)
-        } else {
-            null
-        }
-        if (fitted != null) {
-            try {
-                manager.setBitmap(fitted, null, true, flags)
-            } finally {
-                fitted.recycle()
-            }
-            return
-        }
-
         context.assets.open(key).use { stream ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 manager.setStream(stream, null, true, flags)

@@ -211,7 +211,6 @@ class _WideHome extends StatelessWidget {
                                   _PreviewCard(
                                     controller: controller,
                                     height: previewHeight,
-                                    ambient: true,
                                   ),
                                   _Banners(
                                     controller: controller,
@@ -396,20 +395,12 @@ class _Banners extends StatelessWidget {
 }
 
 class _PreviewCard extends StatelessWidget {
-  const _PreviewCard({
-    required this.controller,
-    this.height = 360,
-    this.ambient = false,
-  });
+  const _PreviewCard({required this.controller, this.height = 360});
 
   final WallpaperController controller;
 
   /// Compact uses a tall hero card; the wide layout sizes it to the window.
   final double height;
-
-  /// Preview the tablet composition: the picture fitted over a darkened zoom
-  /// of itself, matching what [WallpaperComposer] builds natively.
-  final bool ambient;
 
   @override
   Widget build(BuildContext context) {
@@ -436,21 +427,10 @@ class _PreviewCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            if (asset == null)
-              ColoredBox(color: theme.colorScheme.surfaceContainerHighest)
-            else if (ambient) ...<Widget>[
-              Image.asset(
-                asset,
-                fit: BoxFit.cover,
-                color: Colors.black.withValues(alpha: 0.55),
-                colorBlendMode: BlendMode.srcOver,
-              ),
-              Padding(
-                padding: const EdgeInsets.all(14),
-                child: Image.asset(asset, fit: BoxFit.contain),
-              ),
-            ] else
-              Image.asset(asset, fit: BoxFit.cover),
+            if (asset != null)
+              Image.asset(asset, fit: BoxFit.cover)
+            else
+              ColoredBox(color: theme.colorScheme.surfaceContainerHighest),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(

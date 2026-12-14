@@ -19,7 +19,6 @@ lib/
     MainActivity.kt             FlutterActivity + MethodChannel handlers
     WallpaperState.kt           SharedPreferences-backed state
     WallpaperApplier.kt         WallpaperManager.setStream from a bundled asset
-    WallpaperComposer.kt        fits the image to the screen aspect (tablets)
     Rotation.kt                 "apply index" / "advance to next"
     AlarmScheduler.kt           arms the next midnight alarm
     MidnightReceiver.kt         runs at 00:00: swaps the image, re-arms
@@ -51,14 +50,14 @@ gaps on the last page.
 
 `HomePage` switches at `wideBreakpoint` (700 logical px):
 
-| | Compact (< 700) | Wide (≥ 700) |
-| --- | --- | --- |
-| Structure | one scrolling column | controls pane (≈360 px) beside the gallery |
-| Preview height | fixed 360 | 36 % of the window height, clamped 150–320 |
-| Gallery | 3 × 2 = 6 per page | 3–6 columns × 2 rows, sized so the pane needs no scrolling |
-| Preview | cropped hero | the picture fitted over a darkened zoom, as the tablet wallpaper is composed |
-| Intro paragraph | always | hidden in short panes (< 500 px, e.g. landscape phones) |
-| Refresh | pull to refresh | refresh button in the header |
+|                 | Compact (< 700)      | Wide (≥ 700)                                                                 |
+| --------------- | -------------------- | ---------------------------------------------------------------------------- |
+| Structure       | one scrolling column | controls pane (≈360 px) beside the gallery                                   |
+| Preview height  | fixed 360            | 36 % of the window height, clamped 150–320                                   |
+| Gallery         | 3 × 2 = 6 per page   | 3–6 columns × 2 rows, sized so the pane needs no scrolling                   |
+| Preview         | cropped hero         | the picture, cropped to fill the card                                   |
+| Intro paragraph | always               | hidden in short panes (< 500 px, e.g. landscape phones)                      |
+| Refresh         | pull to refresh      | refresh button in the header                                                 |
 
 The breakpoint is width-based, so tablets in both orientations and landscape
 phones get the two-pane layout while portrait phones keep the original one.
@@ -70,12 +69,9 @@ Wide (e.g. 1080x2340) images look best — Android crops to fit the screen.
 - The switch in the UI stores `rotationEnabled` and arms a single
   `AlarmManager.setExactAndAllowWhileIdle` alarm for the next local midnight.
 - `MidnightReceiver` applies the next image with `WallpaperManager`, then arms
-  the following midnight, so exactly one alarm is ever pending.
-- When the screen aspect differs a lot from the portrait image (tablets,
-  landscape), `WallpaperComposer` builds a display-sized bitmap first: the
-  whole picture fitted and centred over a blurred, darkened copy of itself.
-  Without it the launcher's cover-scaling would show only a thin band of a
-  1080x2340 image on a 16:10 screen. On phones the image is used as is.
+  the following midnight, so exactly one alarm is ever pending. The launcher
+  scales it to cover the screen, so on a tablet a portrait 1080x2340 image is
+  cropped to a band rather than shown letterboxed.
 - The **Apply to** control (`lockScreenEnabled`, on by default) chooses the
   target: `Home + Lock` uses `FLAG_SYSTEM or FLAG_LOCK`, while `Home only` uses
   `FLAG_SYSTEM` and leaves an existing lock screen wallpaper untouched.
