@@ -80,6 +80,8 @@ void main() {
     expect(find.text('Home + Lock'), findsOneWidget);
     // Native scheduling is unavailable in the test host.
     expect(find.text('Preview mode'), findsOneWidget);
+    // A portrait window shows the image as it is; nothing is turned.
+    expect(find.byType(RotatedBox), findsNothing);
 
     // Three columns by two rows on a phone: 30 images make five pages.
     final semantics = tester.ensureSemantics();
@@ -121,6 +123,16 @@ void main() {
     final controls = tester.getRect(find.text('Apply to'));
     expect(controls.right, lessThan(preview.left));
 
+    // Landscape window: the preview is turned a quarter turn, matching what
+    // WallpaperApplier sets on a wide display.
+    expect(
+      find.descendant(
+        of: find.byType(RotatedBox),
+        matching: find.byType(Image),
+      ),
+      findsOneWidget,
+    );
+
     // The wider pane fits four columns by two rows: 30 images = four pages.
     final semantics = tester.ensureSemantics();
     expect(find.text('1/4'), findsOneWidget);
@@ -134,6 +146,24 @@ void main() {
     final footer = tester.getRect(find.textContaining('Tap any image'));
     expect(footer.bottom, lessThanOrEqualTo(768.0));
     semantics.dispose();
+  });
+
+  testWidgets('portrait tablet keeps the preview upright', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const WallpaperApp());
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
+    );
+    await tester.pump();
+
+    // Wide layout, but taller than wide: no quarter turn.
+    expect(find.text('Wallpaper folder'), findsOneWidget);
+    expect(find.byType(RotatedBox), findsNothing);
   });
 
   testWidgets('large landscape tablet fits five columns without scrolling', (

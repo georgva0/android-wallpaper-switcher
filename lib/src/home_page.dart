@@ -26,14 +26,14 @@ class HomePage extends StatelessWidget {
                 constraints: constraints,
               );
             }
-            return _buildCompact(context);
+            return _buildCompact(context, constraints);
           },
         );
       },
     );
   }
 
-  Widget _buildCompact(BuildContext context) {
+  Widget _buildCompact(BuildContext context, BoxConstraints constraints) {
     final wallpapers = controller.wallpapers;
 
     return Scaffold(
@@ -64,7 +64,10 @@ class HomePage extends StatelessWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _PreviewCard(controller: controller),
+                  child: _PreviewCard(
+                    controller: controller,
+                    rotate: constraints.maxWidth > constraints.maxHeight,
+                  ),
                 ),
               ),
               SliverToBoxAdapter(child: _Banners(controller: controller)),
@@ -211,6 +214,9 @@ class _WideHome extends StatelessWidget {
                                   _PreviewCard(
                                     controller: controller,
                                     height: previewHeight,
+                                    rotate:
+                                        constraints.maxWidth >
+                                        constraints.maxHeight,
                                   ),
                                   _Banners(
                                     controller: controller,
@@ -395,12 +401,20 @@ class _Banners extends StatelessWidget {
 }
 
 class _PreviewCard extends StatelessWidget {
-  const _PreviewCard({required this.controller, this.height = 360});
+  const _PreviewCard({
+    required this.controller,
+    this.height = 360,
+    this.rotate = false,
+  });
 
   final WallpaperController controller;
 
   /// Compact uses a tall hero card; the wide layout sizes it to the window.
   final double height;
+
+  /// Mirrors `WallpaperApplier`: on a landscape display the portrait image is
+  /// turned a quarter turn before it is applied, so the preview is turned too.
+  final bool rotate;
 
   @override
   Widget build(BuildContext context) {
@@ -428,7 +442,12 @@ class _PreviewCard extends StatelessWidget {
           fit: StackFit.expand,
           children: <Widget>[
             if (asset != null)
-              Image.asset(asset, fit: BoxFit.cover)
+              rotate
+                  ? RotatedBox(
+                      quarterTurns: 1,
+                      child: Image.asset(asset, fit: BoxFit.cover),
+                    )
+                  : Image.asset(asset, fit: BoxFit.cover)
             else
               ColoredBox(color: theme.colorScheme.surfaceContainerHighest),
             const DecoratedBox(

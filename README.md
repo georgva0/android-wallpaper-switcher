@@ -18,7 +18,7 @@ lib/
   android/app/src/main/kotlin/com/example/wallpaper_app/
     MainActivity.kt             FlutterActivity + MethodChannel handlers
     WallpaperState.kt           SharedPreferences-backed state
-    WallpaperApplier.kt         WallpaperManager.setStream from a bundled asset
+    WallpaperApplier.kt         setStream / setBitmap from a bundled asset (turns it 90° in landscape)
     Rotation.kt                 "apply index" / "advance to next"
     AlarmScheduler.kt           arms the next midnight alarm
     MidnightReceiver.kt         runs at 00:00: swaps the image, re-arms
@@ -55,7 +55,7 @@ gaps on the last page.
 | Structure       | one scrolling column | controls pane (≈360 px) beside the gallery                                   |
 | Preview height  | fixed 360            | 36 % of the window height, clamped 150–320                                   |
 | Gallery         | 3 × 2 = 6 per page   | 3–6 columns × 2 rows, sized so the pane needs no scrolling                   |
-| Preview         | cropped hero         | the picture, cropped to fill the card                                   |
+| Preview         | cropped hero         | the picture, cropped to fill the card; turned 90° on wide windows       |
 | Intro paragraph | always               | hidden in short panes (< 500 px, e.g. landscape phones)                      |
 | Refresh         | pull to refresh      | refresh button in the header                                                 |
 
@@ -69,9 +69,13 @@ Wide (e.g. 1080x2340) images look best — Android crops to fit the screen.
 - The switch in the UI stores `rotationEnabled` and arms a single
   `AlarmManager.setExactAndAllowWhileIdle` alarm for the next local midnight.
 - `MidnightReceiver` applies the next image with `WallpaperManager`, then arms
-  the following midnight, so exactly one alarm is ever pending. The launcher
-  scales it to cover the screen, so on a tablet a portrait 1080x2340 image is
-  cropped to a band rather than shown letterboxed.
+  the following midnight, so exactly one alarm is ever pending. On a display
+  that is wider than it is tall (tablets, landscape phones) the applier decodes
+  the portrait asset, turns the bitmap 90° clockwise and hands over that, so
+  the launcher crops a horizontal section instead of a thin vertical sliver.
+  In portrait the compressed asset is streamed through untouched. The preview
+  card in the UI is turned the same way on landscape windows, so it always
+  matches the home screen.
 - The **Apply to** control (`lockScreenEnabled`, on by default) chooses the
   target: `Home + Lock` uses `FLAG_SYSTEM or FLAG_LOCK`, while `Home only` uses
   `FLAG_SYSTEM` and leaves an existing lock screen wallpaper untouched.
