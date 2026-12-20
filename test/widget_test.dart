@@ -72,8 +72,8 @@ void main() {
 
     expect(find.text('Midnight Wallpaper'), findsWidgets);
     expect(find.text('Wallpaper folder'), findsOneWidget);
-    // 30 sample images ship in assets/wallpapers/.
-    expect(find.text('30 images'), findsOneWidget);
+    // 35 sample images ship in assets/wallpapers/.
+    expect(find.text('35 images'), findsOneWidget);
     // The home/lock screen choice is offered to the user.
     expect(find.text('Apply to'), findsOneWidget);
     expect(find.text('Home only'), findsOneWidget);
@@ -83,9 +83,9 @@ void main() {
     // A portrait window shows the image as it is; nothing is turned.
     expect(find.byType(RotatedBox), findsNothing);
 
-    // Three columns by two rows on a phone: 30 images make five pages.
+    // Three columns by two rows on a phone: 35 images make six pages.
     final semantics = tester.ensureSemantics();
-    expect(find.text('1/5'), findsOneWidget);
+    expect(find.text('1/6'), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp(r'^Use .+ as wallpaper$')),
       findsNWidgets(6),
@@ -100,7 +100,7 @@ void main() {
       1000,
     );
     await tester.pumpAndSettle();
-    expect(find.text('2/5'), findsOneWidget);
+    expect(find.text('2/6'), findsOneWidget);
 
     semantics.dispose();
   });
@@ -133,9 +133,9 @@ void main() {
       findsOneWidget,
     );
 
-    // The wider pane fits four columns by two rows: 30 images = four pages.
+    // The wider pane fits four columns by two rows: 35 images = five pages.
     final semantics = tester.ensureSemantics();
-    expect(find.text('1/4'), findsOneWidget);
+    expect(find.text('1/5'), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp(r'^Use .+ as wallpaper$')),
       findsNWidgets(8),
@@ -179,9 +179,9 @@ void main() {
     );
     await tester.pump();
 
-    // Five columns by two rows: 30 images = three pages.
+    // Five columns by two rows: 35 images = four pages.
     final semantics = tester.ensureSemantics();
-    expect(find.text('1/3'), findsOneWidget);
+    expect(find.text('1/4'), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp(r'^Use .+ as wallpaper$')),
       findsNWidgets(10),

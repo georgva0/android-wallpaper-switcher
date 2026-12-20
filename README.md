@@ -24,8 +24,8 @@ lib/
     MidnightReceiver.kt         runs at 00:00: swaps the image, re-arms
     BootReceiver.kt             re-arms after reboot / update / clock change
     WallpaperBridge.kt          pushes state changes to a running Flutter UI
-assets/wallpapers/              the image folder (30 images: 5 generated + 25 imported)
-tool/generate_wallpapers.py     regenerates the 30 placeholder images
+assets/wallpapers/              the image folder (35 images)
+tool/generate_wallpapers.py     regenerates the placeholder images
 test/widget_test.dart           unit + widget tests
 ```
 
@@ -50,14 +50,14 @@ gaps on the last page.
 
 `HomePage` switches at `wideBreakpoint` (700 logical px):
 
-|                 | Compact (< 700)      | Wide (≥ 700)                                                                 |
-| --------------- | -------------------- | ---------------------------------------------------------------------------- |
-| Structure       | one scrolling column | controls pane (≈360 px) beside the gallery                                   |
-| Preview height  | fixed 360            | 36 % of the window height, clamped 150–320                                   |
-| Gallery         | 3 × 2 = 6 per page   | 3–6 columns × 2 rows, sized so the pane needs no scrolling                   |
-| Preview         | cropped hero         | the picture, cropped to fill the card; turned 90° on wide windows       |
-| Intro paragraph | always               | hidden in short panes (< 500 px, e.g. landscape phones)                      |
-| Refresh         | pull to refresh      | refresh button in the header                                                 |
+|                 | Compact (< 700)      | Wide (≥ 700)                                                      |
+| --------------- | -------------------- | ----------------------------------------------------------------- |
+| Structure       | one scrolling column | controls pane (≈360 px) beside the gallery                        |
+| Preview height  | fixed 360            | 36 % of the window height, clamped 150–320                        |
+| Gallery         | 3 × 2 = 6 per page   | 3–6 columns × 2 rows, sized so the pane needs no scrolling        |
+| Preview         | cropped hero         | the picture, cropped to fill the card; turned 90° on wide windows |
+| Intro paragraph | always               | hidden in short panes (< 500 px, e.g. landscape phones)           |
+| Refresh         | pull to refresh      | refresh button in the header                                      |
 
 The breakpoint is width-based, so tablets in both orientations and landscape
 phones get the two-pane layout while portrait phones keep the original one.
@@ -180,7 +180,7 @@ Regenerate the placeholder artwork:
 python3 tool/generate_wallpapers.py
 ```
 
-> This script **empties `assets/wallpapers/` first** and writes the original 30
+> This script **empties `assets/wallpapers/` first** and writes 35
 > generated images back. It is a bootstrap tool — running it after importing
 > your own artwork deletes that artwork.
 
