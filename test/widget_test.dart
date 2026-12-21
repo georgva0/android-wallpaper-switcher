@@ -72,8 +72,8 @@ void main() {
 
     expect(find.text('Midnight Wallpaper'), findsWidgets);
     expect(find.text('Wallpaper folder'), findsOneWidget);
-    // 35 sample images ship in assets/wallpapers/.
-    expect(find.text('35 images'), findsOneWidget);
+    // 36 sample images ship in assets/wallpapers/.
+    expect(find.text('36 images'), findsOneWidget);
     // The home/lock screen choice is offered to the user.
     expect(find.text('Apply to'), findsOneWidget);
     expect(find.text('Home only'), findsOneWidget);
@@ -83,7 +83,7 @@ void main() {
     // A portrait window shows the image as it is; nothing is turned.
     expect(find.byType(RotatedBox), findsNothing);
 
-    // Three columns by two rows on a phone: 35 images make six pages.
+    // Three columns by two rows on a phone: 36 images make six pages.
     final semantics = tester.ensureSemantics();
     expect(find.text('1/6'), findsOneWidget);
     expect(
@@ -133,7 +133,7 @@ void main() {
       findsOneWidget,
     );
 
-    // The wider pane fits four columns by two rows: 35 images = five pages.
+    // The wider pane fits four columns by two rows: 36 images = five pages.
     final semantics = tester.ensureSemantics();
     expect(find.text('1/5'), findsOneWidget);
     expect(
@@ -179,7 +179,7 @@ void main() {
     );
     await tester.pump();
 
-    // Five columns by two rows: 35 images = four pages.
+    // Five columns by two rows: 36 images = four pages.
     final semantics = tester.ensureSemantics();
     expect(find.text('1/4'), findsOneWidget);
     expect(

@@ -24,7 +24,7 @@ lib/
     MidnightReceiver.kt         runs at 00:00: swaps the image, re-arms
     BootReceiver.kt             re-arms after reboot / update / clock change
     WallpaperBridge.kt          pushes state changes to a running Flutter UI
-assets/wallpapers/              the image folder (35 images)
+assets/wallpapers/              the image folder (36 images)
 tool/generate_wallpapers.py     regenerates the placeholder images
 test/widget_test.dart           unit + widget tests
 ```
@@ -180,7 +180,7 @@ Regenerate the placeholder artwork:
 python3 tool/generate_wallpapers.py
 ```
 
-> This script **empties `assets/wallpapers/` first** and writes 35
+> This script **empties `assets/wallpapers/` first** and writes 36
 > generated images back. It is a bootstrap tool — running it after importing
 > your own artwork deletes that artwork.
 

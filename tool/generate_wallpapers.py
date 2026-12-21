@@ -172,7 +172,7 @@ SCENES = [
     ("dunes", minimal_dunes),
 ]
 
-# Seven looks per scene, so the app gets 35 wallpapers in total. Variants are
+# Six looks per scene, so the app gets 36 wallpapers in total. Variants are
 # named by number rather than by colour, since the same hue rotation lands on a
 # different palette for each scene.
 VARIANTS = [
@@ -182,7 +182,6 @@ VARIANTS = [
     (78, 1.10),
     (140, 1.10),
     (210, 1.08),
-    (255, 1.12),
 ]
 
 # The gallery shows six at a time; keep in sync with lib/src/home_page.dart.
